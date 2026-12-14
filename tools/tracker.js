@@ -1,4 +1,4 @@
-// Mediate Cars - カーセンサー ポルシェ相場トラッカー v6.9（v6.9: 世代の境目の年式の車は、カーセンサーの世代も発売年月で確かめ、違えば直す（車種全体の期間でも判断）／v6.8: 世代なしの車を初めて加える日は「新規掲載」に数えない・掲載終了車も境目の年式は発売年月を読み直す／v6.7: カーセンサーで世代が付いていない車も、発売年月・掲載文の型式・年式から世代を判断して数える。世代の境目の年式は発売年月か型式で判断し、わからなければ数えない／911の前期・後期も境目の年式は発売年月か掲載文で判断／価格応談の車も掲載車一覧・グレードの台数に含める／年式・走行距離の効き方をグレード・系統ごとに補正／オプション価格を911は系統ごと（カレラ系・カブリオレ/タルガ系・GT系・ターボ系）、ほかはグレードごとに補正／オプション等は値下げ要因にしない・年式の範囲を記録／相場モデルは過去60日の掲載車＋掲載終了車から毎日作成／グレード・色・オプション・相場モデル・911の前期/後期・否定表現と標準装備の除外・グレードをMT/PDK/ティプトロニックで分類）
+// Mediate Cars - カーセンサー ポルシェ相場トラッカー v7.0（v7.0: 掲載車一覧に販売店名・地域を載せる（販売店ごとの分析用）／v6.9: 世代の境目の年式の車は、カーセンサーの世代も発売年月で確かめ、違えば直す（車種全体の期間でも判断）／v6.8: 世代なしの車を初めて加える日は「新規掲載」に数えない・掲載終了車も境目の年式は発売年月を読み直す／v6.7: カーセンサーで世代が付いていない車も、発売年月・掲載文の型式・年式から世代を判断して数える。世代の境目の年式は発売年月か型式で判断し、わからなければ数えない／911の前期・後期も境目の年式は発売年月か掲載文で判断／価格応談の車も掲載車一覧・グレードの台数に含める／年式・走行距離の効き方をグレード・系統ごとに補正／オプション価格を911は系統ごと（カレラ系・カブリオレ/タルガ系・GT系・ターボ系）、ほかはグレードごとに補正／オプション等は値下げ要因にしない・年式の範囲を記録／相場モデルは過去60日の掲載車＋掲載終了車から毎日作成／グレード・色・オプション・相場モデル・911の前期/後期・否定表現と標準装備の除外・グレードをMT/PDK/ティプトロニックで分類）
 // 内蔵ブラウザで carsensor.net のページ上で実行する。状態は localStorage に保持。
 window.__mcResult = null;
 window.__mcRun = (async () => {
@@ -406,7 +406,7 @@ for (const [id, o] of SNAP_ONLY ? [] : Object.entries(st.cars)) {
     sold.push([o.end, id, o.m, o.g, o.sr, o.gr, o.y, o.km, o.p0, o.p, o.tp, o.fs, o.ls, days(o.fs, o.end), o.pre ? '計測開始前から掲載' : '', o.pc, o.mi, o.rp, o.pr, o.sh, gdT(o), o.col || '', optNames(o)]);
     st.rs.push([o.end, o.m, o.g, gdT(o), days(o.fs, o.end)]); if (subGen(o.m, o.g, o.y, o)) st.rs.push([o.end, o.m, subGen(o.m, o.g, o.y, o), gdT(o), days(o.fs, o.end)]);
     st.arch = st.arch || {}; // v6.1: 掲載終了車も60日間は相場モデルに使う
-    st.arch[id] = { m: o.m, g: o.g, sr: o.sr, gd: o.gd, tm: o.tm, y: o.y, km: o.km, p: o.p, tp: o.tp, cg: o.cg, op: o.op, lhd: o.lhd, one: o.one, dl: o.dl, rp: o.rp, det: o.det, end: o.end, rel: o.rel, phk: o.phk };
+    st.arch[id] = { m: o.m, g: o.g, sr: o.sr, gd: o.gd, tm: o.tm, y: o.y, km: o.km, p: o.p, tp: o.tp, cg: o.cg, op: o.op, lhd: o.lhd, one: o.one, dl: o.dl, rp: o.rp, det: o.det, end: o.end, rel: o.rel, phk: o.phk, sh: o.sh, pr: o.pr };
     delete st.cars[id];
   }
 }
@@ -507,7 +507,7 @@ if (doModel) {
     f.gna = {}; a.filter(o => o.miss === 0 && o.det === 1 && !((o.tp ?? o.p) > 0) && o.y).forEach(o => { const g = gdT(o); f.gna[g] = (f.gna[g] || 0) + 1; const r = f.gyr[g]; f.gyr[g] = r ? [Math.min(r[0], o.y), Math.max(r[1], o.y)] : [o.y, o.y]; });
     models[k] = f; } }
   for (const [id, o] of Object.entries(st.cars)) if (o.miss === 0 && o.det === 1) // v6.6: 価格応談の車も載せる（価格は空欄）
-    points.push([id, o.m, o.g, gdT(o), o.y, o.km, (o.tp ?? o.p) || null, o.cg, o.mt, OPT_TARGET(o.m, o.g) ? effOp(o) : 0, (o.lhd ? 1 : 0) | (o.one ? 2 : 0) | (o.dl ? 4 : 0) | (o.rp === 'あり' ? 8 : 0) | (/後期$/.test(subGen(o.m, o.g, o.y, o) || '') ? 16 : 0) | (/前期$/.test(subGen(o.m, o.g, o.y, o) || '') ? 32 : 0), days(o.fs, today), o.pre ? 1 : 0]);
+    points.push([id, o.m, o.g, gdT(o), o.y, o.km, (o.tp ?? o.p) || null, o.cg, o.mt, OPT_TARGET(o.m, o.g) ? effOp(o) : 0, (o.lhd ? 1 : 0) | (o.one ? 2 : 0) | (o.dl ? 4 : 0) | (o.rp === 'あり' ? 8 : 0) | (/後期$/.test(subGen(o.m, o.g, o.y, o) || '') ? 16 : 0) | (/前期$/.test(subGen(o.m, o.g, o.y, o) || '') ? 32 : 0), days(o.fs, today), o.pre ? 1 : 0, o.sh || '', o.pr || '']);
 }
 if (!SNAP_ONLY) { st.runs.push(today); if (st.runs.length > 400) st.runs = st.runs.slice(-400); }
 st.lastRun = today;
@@ -572,11 +572,11 @@ if (doModel) {
   const byG = {}; points.forEach(p => (byG[p[1] + '|' + p[2]] = byG[p[1] + '|' + p[2]] || []).push(p));
   let n = 0;
   for (const [k, pts] of Object.entries(byG)) { const [m, g] = k.split('|');
-    for (let i = 0; i < pts.length; i += 700, n++) { const part = pts.slice(i, i + 700); const gds = [...new Set(part.map(p => p[3]))], cgs = [...new Set(part.map(p => p[7]))];
+    for (let i = 0; i < pts.length; i += 700, n++) { const part = pts.slice(i, i + 700); const gds = [...new Set(part.map(p => p[3]))], cgs = [...new Set(part.map(p => p[7]))], shs = [...new Set(part.map(p => p[13]))], prs = [...new Set(part.map(p => p[14]))];
       const p = `data/shared/cars/${today}_${String(n).padStart(2, '0')}`;
       snapOps.push({ op: 'set', path: p, data: { date: today, model: m, gen: g, opts: OPTS.map(x => x[0]), grades: gds, colors: cgs,
-        format: '物件ID(AU省略)|グレード番号（グレード名に変速機を含む）|年式|走行距離(100km)|価格(万円・応談は空欄)|色番号|MT|オプション|フラグ|掲載日数|計測前から',
-        rows: part.map(p => [String(p[0]).replace(/^AU/, ''), gds.indexOf(p[3]), p[4], Math.round((p[5] || 0) / 100), p[6], cgs.indexOf(p[7]), p[8] ? 1 : 0, p[9] || 0, p[10], p[11], p[12]].join('|')).join(';') } }); } }
+        shops: shs, prefs: prs, format: '物件ID(AU省略)|グレード番号（グレード名に変速機を含む）|年式|走行距離(100km)|価格(万円・応談は空欄)|色番号|MT|オプション|フラグ|掲載日数|計測前から|販売店番号|地域番号',
+        rows: part.map(p => [String(p[0]).replace(/^AU/, ''), gds.indexOf(p[3]), p[4], Math.round((p[5] || 0) / 100), p[6], cgs.indexOf(p[7]), p[8] ? 1 : 0, p[9] || 0, p[10], p[11], p[12], shs.indexOf(p[13]), prs.indexOf(p[14])].join('|')).join(';') } }); } }
 }
 if (newSnap.length) { // 前回のスナップショットは消す（作ってから一度も書き換えていないので version 1）
   const keep = new Set(newSnap); const kinds = new Set(newSnap.map(p => p.split('/')[2]));
